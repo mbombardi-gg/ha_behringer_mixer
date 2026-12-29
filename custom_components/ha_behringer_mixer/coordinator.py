@@ -215,6 +215,19 @@ class MixerDataUpdateCoordinator(DataUpdateCoordinator):
                 "base_address": base_address,
             }
         )
+        if (
+            self.config_entry.data.get("PANS_CONFIG")
+            or self.config_entry.data.get("PAN_CONFIG")
+        ) and entity_type in ("channel", "bus", "auxin"):
+            entities["NUMBER"].append(
+                {
+                    "type": "pan",
+                    "key": f"{self.entity_base_id}_{entity_part}_pan",
+                    "default_name": default_name,
+                    "name_suffix": "Pan",
+                    "base_address": base_address,
+                }
+            )
         if self.config_entry.data.get("DBSENSORS"):
             entities["SENSOR"].append(
                 {

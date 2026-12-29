@@ -16,6 +16,7 @@ For each Channel, Bus, DCA, Matrix, AuxIn, Main Faders, Channel->Bus sends and B
 - Mute (SWITCH) (Read/Write)
 - Fader (NUMBER) (Read/Write)
 - Fader Value - dB (SENSOR) (Read-only)
+- Pan (NUMBER) (Read/Write) for channels, buses, and aux inputs
 
 In addition to these 'fader' related variables, also provided is
 

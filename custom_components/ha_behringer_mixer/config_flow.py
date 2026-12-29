@@ -20,7 +20,7 @@ FORM_PLACEHOLDERS = {"repo_url": REPO_URL}
 class BehringerMixerFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
     """Config flow for BehringerMixer."""
 
-    VERSION = 4
+    VERSION = 5
 
     async def async_step_user(
         self,
@@ -91,6 +91,7 @@ class BehringerMixerFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
             self.init_info["DBSENSORS"] = user_input["DBSENSORS"] or False
             self.init_info["UPSCALE_100"] = user_input["UPSCALE_100"] or False
             self.init_info["MUTE_GROUPS"] = user_input["MUTE_GROUPS"] or False
+            self.init_info["PANS_CONFIG"] = user_input["PANS_CONFIG"] or False
             self.init_info["HEADAMPS_CONFIG"] = user_input.get("HEADAMPS_CONFIG")
             return self.async_create_entry(
                 title=self.init_info["NAME"],
@@ -252,6 +253,12 @@ async def show_options_form(
         ): cv.boolean,
         vol.Optional(
             "MUTE_GROUPS", default=existing_values.get("MUTE_GROUPS", False)
+        ): cv.boolean,
+        vol.Optional(
+            "PANS_CONFIG",
+            default=existing_values.get(
+                "PANS_CONFIG", existing_values.get("PAN_CONFIG", False)
+            ),
         ): cv.boolean,
         vol.Optional(
             "UPSCALE_100", default=existing_values.get("UPSCALE_100", False)

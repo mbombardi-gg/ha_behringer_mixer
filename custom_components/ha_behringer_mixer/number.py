@@ -34,6 +34,17 @@ def build_entities(coordinator):
                     entity_setup=entity,
                 )
             )
+        elif entity.get("type") == "pan":
+            entities.append(
+                BehringerMixerPan(
+                    coordinator=coordinator,
+                    entity_description=NumberEntityDescription(
+                        key=entity.get("key"),
+                        name=entity.get("default_name"),
+                    ),
+                    entity_setup=entity,
+                )
+            )
         elif entity.get("type") == "headamp_gain":
             entities.append(
                 BehringerMixerHeadAmpGain(
@@ -57,6 +68,38 @@ def build_entities(coordinator):
                 )
             )
     return entities
+
+
+class BehringerMixerPan(BehringerMixerEntity, NumberEntity):
+    """Behringer mixer pan/balance number class."""
+
+    _attr_native_min_value = 0
+    _attr_native_max_value = 1
+    _attr_native_step = 0.01
+    _attr_icon = "mdi:pan-horizontal"
+
+    @property
+    def native_value(self) -> float | None:
+        """Value of the entity."""
+        value = self.coordinator.data.get(self.base_address + "/mix_pan")
+        if value is None:
+            return None
+        try:
+            return float(value)
+        except (TypeError, ValueError):
+            return None
+
+    async def async_set_native_value(self, value: float) -> None:
+        """Update the pan/balance value."""
+        await self.coordinator.client.async_set_value(
+            self.base_address + "/mix_pan", value
+        )
+
+    @property
+    def extra_state_attributes(self):
+        """Generate extra state attributes."""
+        value = self.native_value
+        return {"percent": round(value * 100)} if value is not None else {}
 
 
 class BehringerMixerSceneNumber(BehringerMixerEntity, NumberEntity):

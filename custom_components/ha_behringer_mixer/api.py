@@ -40,6 +40,7 @@ class BehringerMixerApiClient:
             delay=0.002,
         )
         await self._mixer.start()
+        self._add_pan_mappings()
         if not test_connection_only:
             # Get Initial state first
             await self._mixer.reload()
@@ -63,6 +64,50 @@ class BehringerMixerApiClient:
     def mixer_info(self):
         """Return the mixer info."""
         return self._mixer.info()
+
+    def _add_pan_mappings(self) -> None:
+        """Add pan/balance OSC mappings to mixer library state."""
+        mappings = getattr(self._mixer, "_mappings", None)
+        if mappings is None:
+            return
+
+        if self._mixer_type == "WING":
+            groups = (
+                ("num_channel", "ch", "/ch/{index}/pan"),
+                ("num_bus", "bus", "/bus/{index}/pan"),
+                ("num_auxin", "auxin", "/aux/{index}/pan"),
+            )
+        else:
+            groups = (
+                ("num_channel", "ch", "/ch/{index}/mix/pan"),
+                ("num_bus", "bus", "/bus/{index}/mix/pan"),
+                ("num_auxin", "auxin", "/auxin/{index}/mix/pan"),
+            )
+
+        for count_name, group_name, template in groups:
+            count = getattr(self._mixer, count_name, 0)
+            if not count:
+                continue
+            padding = len(str(count))
+            for index in range(1, count + 1):
+                indexed = str(index).zfill(padding)
+                input_address = template.format(index=indexed)
+                output_address = f"/{group_name}/{index}/mix_pan"
+                mappings[input_address] = {
+                    "input": input_address,
+                    "output": output_address,
+                }
+
+        reverse_mappings = getattr(self._mixer, "_mappings_reverse", None)
+        if reverse_mappings is not None:
+            reverse_mappings.clear()
+            reverse_mappings.update(
+                {
+                    data["output"]: data
+                    for data in mappings.values()
+                    if data.get("output")
+                }
+            )
 
     def mixer_network_name(self):
         """Return the mixer network_name."""

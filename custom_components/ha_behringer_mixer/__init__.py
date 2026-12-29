@@ -103,6 +103,10 @@ async def async_migrate_entry(hass, config_entry: ConfigEntry):
         new = {**config_entry.data}
         new["HEADAMPS_CONFIG"] = 0
         hass.config_entries.async_update_entry(config_entry, data=new, version =4)
+    if config_entry.version < 5:
+        new = {**config_entry.data}
+        new["PANS_CONFIG"] = new.get("PAN_CONFIG", False)
+        hass.config_entries.async_update_entry(config_entry, data=new, version =5)
 
     LOGGER.debug("Migration to version %s successful", config_entry.version)
 
